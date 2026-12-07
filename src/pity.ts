@@ -41,6 +41,20 @@ export function rateAfterMisses(policy: PityPolicy, misses: number): number {
   return Math.min(policy.cap, policy.baseRate + steps * policy.step);
 }
 
+/** True when the next attempt is forced by the hard guarantee. */
+export function isHardForced(policy: PityPolicy, misses: number): boolean {
+  assertPolicy(policy);
+  if (!Number.isInteger(misses) || misses < 0) throw new Error("misses must be an integer >= 0");
+  return misses >= policy.hardGuaranteeAt;
+}
+
+/** True when soft pity has started but the hard guarantee has not fired yet. */
+export function isSoftActive(policy: PityPolicy, misses: number): boolean {
+  assertPolicy(policy);
+  if (!Number.isInteger(misses) || misses < 0) throw new Error("misses must be an integer >= 0");
+  return misses >= policy.softStart && misses < policy.hardGuaranteeAt;
+}
+
 /** Chance the first hit lands on this 1-based attempt, and not earlier. */
 export function hitProbabilityAtAttempt(policy: PityPolicy, attempt: number): number {
   if (!Number.isInteger(attempt) || attempt < 1) throw new Error("attempt must be an integer >= 1");
